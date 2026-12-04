@@ -1,9 +1,10 @@
 from pyrogram import Client, filters, StopPropagation
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
+from pyrogram.enums import ButtonStyle
 from motor.motor_asyncio import AsyncIOMotorClient
 from config import ADMIN, DB_URI, DB_NAME
 
-BAN_TEXT = "🚫 **ʏᴏᴜ ᴀʀᴇ ʙᴀɴɴᴇᴅ ꜰʀᴏᴍ ᴜsɪɴɢ ᴛʜɪs ʙᴏᴛ.**"
+BAN_TEXT = "🚫 𝖸𝗈𝗎 𝖺𝗋𝖾 𝖻𝖺𝗇𝗇𝖾𝖽 𝖿𝗋𝗈𝗆 𝗎𝗌𝗂𝗇𝗀 𝗍𝗁𝗂𝗌 𝖻𝗈𝗍."
 
 # ================= DATABASE ================= #
 
@@ -49,7 +50,7 @@ async def _guard_send(client, chat_id: int):
     if await tb.is_banned(chat_id):
         try:
             await _original_send_message(client, chat_id, BAN_TEXT,
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("👨‍💻 ᴏᴡɴᴇʀ 👨‍💻", user_id=int(ADMIN))]])
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("👨‍💻 𝖮𝗐𝗇𝖾𝗋 👨‍💻", user_id=int(ADMIN), style=ButtonStyle.PRIMARY)]])
             )
         except:
             pass
@@ -114,13 +115,13 @@ async def global_ban_checker(client: Client, m: Message):
         await m.delete()
     except:
         pass
-    text = BAN_TEXT + (f"\n\n**Reason:** {ban['reason']}" if ban.get("reason") else "")
+    text = BAN_TEXT + (f"\n\n𝖱𝖾𝖺𝗌𝗈𝗇: {ban['reason']}" if ban.get("reason") else "")
     try:
         await client.send_message(
             m.chat.id,
             text,
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("👨‍💻 ᴏᴡɴᴇʀ 👨‍💻", user_id=int(ADMIN))]]
+                [[InlineKeyboardButton("👨‍💻 𝖮𝗐𝗇𝖾𝗋 👨‍💻", user_id=int(ADMIN), style=ButtonStyle.PRIMARY)]]
             )
         )
     except:
@@ -133,16 +134,16 @@ async def global_ban_checker(client: Client, m: Message):
 async def ban_cmd(c: Client, m: Message):
     parts = m.text.split(maxsplit=2)
     if len(parts) < 2:
-        return await m.reply("Usage: /ban user_id or channel_id [reason]")
+        return await m.reply("𝖴𝗌𝖺𝗀𝖾: /ban user_id or channel_id [reason]")
     try:
         target_id = int(parts[1])
     except:
-        return await m.reply("Invalid ID.")
+        return await m.reply("𝖨𝗇𝗏𝖺𝗅𝗂𝖽 𝖨𝖣")
     reason = parts[2] if len(parts) > 2 else None
     await tb.ban(target_id, reason)
-    await m.reply(f"✅ **`{target_id}` banned.**")
+    await m.reply(f"✅ `{target_id}` 𝖻𝖺𝗇𝗇𝖾𝖽.")
     try:
-        await c.send_message(target_id, BAN_TEXT + (f"\n\n**Reason:** {reason}" if reason else ""))
+        await c.send_message(target_id, BAN_TEXT + (f"\n\n𝖱𝖾𝖺𝗌𝗈𝗇: {reason}" if reason else ""))
     except:
         pass
 
@@ -150,31 +151,31 @@ async def ban_cmd(c: Client, m: Message):
 async def unban_cmd(c: Client, m: Message):
     parts = m.text.split(maxsplit=1)
     if len(parts) < 2:
-        return await m.reply("Usage: /unban user_id or channel_id")
+        return await m.reply("𝖴𝗌𝖺𝗀𝖾: /unban user_id or channel_id")
     try:
         target_id = int(parts[1])
     except:
-        return await m.reply("Invalid ID.")
+        return await m.reply("𝖨𝗇𝗏𝖺𝗅𝗂𝖽 𝖨𝖣.")
     if await tb.unban(target_id):
-        await m.reply(f"✅ **`{target_id}` unbanned.**")
+        await m.reply(f"✅ `{target_id}` 𝗎𝗇𝖻𝖺𝗇𝗇𝖾𝖽.")
         try:
-            await c.send_message(target_id, "✅ **ʏᴏᴜ ʜᴀᴠᴇ ʙᴇᴇɴ ᴜɴʙᴀɴɴᴇᴅ.**")
+            await c.send_message(target_id, "✅ 𝖸𝗈𝗎 𝗁𝖺𝗏𝖾 𝖻𝖾𝖾𝗇 𝗎𝗇𝖻𝖺𝗇𝗇𝖾𝖽.")
         except:
             pass
     else:
-        await m.reply("❌ ID was not banned.")
+        await m.reply("❌ 𝖨𝖣 𝗐𝖺𝗌 𝗇𝗈𝗍 𝖻𝖺𝗇𝗇𝖾𝖽.")
 
 @Client.on_message(filters.command("banned") & filters.private & filters.user(ADMIN))
 async def banned_cmd(client: Client, m: Message):
     users = await tb.banned_users.find().to_list(None)
     channels = await tb.banned_channels.find().to_list(None)
     if not users and not channels:
-        return await m.reply("No users or channels are currently banned.")
-    text = "🚫 Banned List:\n\n"
+        return await m.reply("𝖭𝗈 𝗎𝗌𝖾𝗋𝗌 𝗈𝗋 𝖼𝗁𝖺𝗇𝗇𝖾𝗅𝗌 𝖺𝗋𝖾 𝖼𝗎𝗋𝗋𝖾𝗇𝗍𝗅𝗒 𝖻𝖺𝗇𝗇𝖾𝖽.")
+    text = "🚫 𝖡𝖺𝗇𝗇𝖾𝖽 𝖫𝗂𝗌𝗍:\n\n"
     for u in users:
-        text += f"{u['id']} — {u.get('reason','No reason')}\n"
+        text += f"{u['id']} — {u.get('reason','𝖭𝗈 𝗋𝖾𝖺𝗌𝗈𝗇')}\n"
     for c in channels:
-        text += f"{c['id']} — {c.get('reason','No reason')}\n"
+        text += f"{c['id']} — {c.get('reason','𝖭𝗈 𝗋𝖾𝖺𝗌𝗈𝗇')}\n"
     if len(text) <= 4000:
         return await m.reply(text)
     await client.send_document(m.chat.id, text.encode(), file_name="banned_list.txt")
