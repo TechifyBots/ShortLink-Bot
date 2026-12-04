@@ -2,7 +2,6 @@ kurigram
 tgcrypto
 shortzy
 motor
-pytz
 httpx
 aiohttp
 requests
